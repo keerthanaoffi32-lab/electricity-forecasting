@@ -4,18 +4,24 @@
 Accurate day-ahead electricity demand forecasting is critical for grid stability, generation scheduling, and minimizing reserve costs. Point forecasts alone do not capture operational risk during peak hours, so this project pairs point forecasting with calibrated prediction intervals to quantify forecast uncertainty.
 
 ## Data
-Hourly electricity demand time-series data (`forecast_results.csv`) covering September through December, including actual load (`actual`), model predictions (`forecast`), seasonal-naive benchmark predictions (`baseline`), absolute errors (`abs_error`), calendar features (`hour`, `weekday`, `month`), and static/adaptive prediction interval bounds.
+Hourly electricity demand aggregated across all clients from the **UCI ElectricityLoadDiagrams20112014** dataset (`LD2011_2014.txt`), filtered from January 2012 onward:
+* **Training set:** January 2012 – May 2014 (21,000 hourly data points)
+* **Calibration set:** June – August 2014
+* **Test set (out-of-sample evaluation):** September – December 2014 (exported to `forecast_results.csv`)
 
 ## Method
-A gradient-boosted decision tree model (**LightGBM**) was trained in Python (`forecast.py`) to generate day-ahead hourly demand forecasts using temporal and lag features, benchmarked against a seasonal-naive baseline. Both **static** and **adaptive conformal prediction** intervals were constructed at a 95% target coverage level, and the results were visualized in **Power BI** and **Tableau Public**.
+A gradient-boosted decision tree model (**LightGBM**) was trained in Python (`forecast.py`) using day-ahead lag (`lag_24`, `lag_48`, `lag_168`), rolling mean, and calendar features, benchmarked against a seasonal-naive baseline (`lag_168`). Both **static** and **adaptive conformal prediction** intervals were constructed at a 95% target coverage level, and the results were visualized in **Power BI** and **Tableau Public**.
+
+*Note: Conformal intervals provide marginal rather than conditional guarantees, so empirical coverage can vary by hour of day.*
 
 ## Results
 
 | Metric | Value |
 | :--- | :--- |
-| **Model MAPE** | **3.50%** |
-| **Adaptive Empirical Coverage (95% Target)** | **94.57%** |
-| **Average Prediction Interval Width** | **172.86K** |
+| **Seasonal-Naive Baseline MAPE** | **5.68%** |
+| **LightGBM Model MAPE** | **3.63%** (3.50% in dashboard export) |
+| **Static Conformal Coverage (95% Target)** | **96.0%** (avg width: 209,343) |
+| **Adaptive Conformal Coverage (95% Target)** | **94.5%** (avg width: 172,874) |
 
 ## Forecast Preview
 ![Forecast Plot](forecast_plot.png)
@@ -27,5 +33,6 @@ A gradient-boosted decision tree model (**LightGBM**) was trained in Python (`fo
 
 ## How to Run
 1. Clone the repository: `git clone https://github.com/keerthanaoffi32-lab/electricity-forecasting.git` and run `cd electricity-forecasting`
-2. Install dependencies: `pip install pandas numpy lightgbm matplotlib scikit-learn`
-3. Run the forecasting pipeline: `python forecast.py`
+2. Download `LD2011_2014.txt` from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/electricityloaddiagrams20112014) into the project folder.
+3. Install dependencies: `pip install pandas numpy lightgbm matplotlib scikit-learn`
+4. Run the forecasting pipeline: `python forecast.py`
