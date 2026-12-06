@@ -19,7 +19,7 @@ A gradient-boosted decision tree model (**LightGBM**) was trained in Python (`fo
 | Metric | Value |
 | :--- | :--- |
 | **Seasonal-Naive Baseline MAPE** | **5.68%** |
-| **LightGBM Model MAPE** | **3.63%** (3.50% in dashboard export) |
+| **LightGBM Model MAPE** | **3.63%** |
 | **Static Conformal Coverage (95% Target)** | **96.0%** (avg width: 209,343) |
 | **Adaptive Conformal Coverage (95% Target)** | **94.5%** (avg width: 172,874) |
 
